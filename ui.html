@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dtvpod</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dtvpod">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f141a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="app_icon.png"><link rel="apple-touch-icon" href="app_icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#1d2530;--sub:#5b6675;--line:#dde2e8;--blue:#1f6feb;--onblue:#fff;--weak:#e7f0ff;--red:#cf222e;--green:#0f7b4f;--accent:#8250df;--plan:#e7f0ff;--rec:#ffebe9;--skip:#eef1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#171d25;--ink:#e6edf3;--sub:#9aa6b4;--line:#2c3440;--blue:#4c8dff;--onblue:#0b1220;--weak:#13284a;--red:#ff6b6b;--green:#4cc38a;--accent:#b18cff;--plan:#13284a;--rec:#3a1618;--skip:#222a34}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);padding:0 8px;flex:none}
+nav button{position:relative;flex:1;max-width:9em;padding:11px 4px;border:0;background:none;border-bottom:3px solid transparent;color:var(--sub);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+nav button.on{color:var(--blue);font-weight:700;border-color:var(--blue)}
+nav svg{display:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav i{display:none;background:var(--red);border-radius:50%;width:.6rem;height:.6rem;margin-left:4px}nav i.on{display:inline-block}
+main{flex:1;min-height:0;overflow:auto}
+/* スマホ・タブレット: タブを画面の下に置く(片手で届くように) */
+@media(max-width:600px),(pointer:coarse){
+ nav{order:2;border-bottom:0;border-top:1px solid var(--line);height:calc(4.2rem + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom)}
+ nav button{max-width:none;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;border-bottom:0;border-top:3px solid transparent;padding:0;line-height:1.2;font-size:min(.84rem,3.2vw);font-weight:600}
+ nav button:active{background:var(--weak)}
+ nav svg{display:block;order:-1;width:1.8rem;height:1.8rem}
+ nav i{position:absolute;top:.35rem;left:calc(50% + .7rem);margin:0}
+ #msg{bottom:calc(5.2rem + env(safe-area-inset-bottom))!important}
+}
+section{display:none;height:100%}section.on{display:block}
+.pad{padding:12px;max-width:46em;margin:auto}
+#guide.on{display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;flex:none;border-bottom:1px solid var(--line)}
+.bar select{width:auto;background:var(--card);min-height:42px;padding:6px 8px}.bar label{color:var(--sub);font-size:14px;display:flex;align-items:center;gap:5px;min-height:38px}.bar input{width:18px;height:18px}
+#sts{display:grid;grid-template-columns:repeat(10,minmax(0,76px));gap:6px;width:100%}
+@media(max-width:700px){#sts{grid-template-columns:repeat(5,1fr)}}
+#sts button{height:44px;padding:3px;border:2px solid var(--line);border-radius:9px;background:#fff;color:#1d2530;font-size:12px;font-weight:700;line-height:1.15;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#sts button.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}#sts img{width:100%;height:100%;object-fit:contain}
+.lg{height:20px;width:35.5px;object-fit:contain;background:#fff;border-radius:3px;vertical-align:middle;margin-right:6px}.head .lg{display:block;height:26px;width:46px;margin:0 auto}
+.one{padding:10px 12px 30px;max-width:50em;margin:auto}.box{background:var(--card);border-radius:12px;overflow:hidden}
+.pr{display:flex;gap:10px;padding:11px 10px;border-bottom:1px solid var(--line);align-items:flex-start}.pr:last-child{border-bottom:0}
+.pr time{flex:none;width:3em;color:var(--sub);font-variant-numeric:tabular-nums;padding-top:1px}.pr time small{display:block;font-size:12px}
+.pr .t{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;cursor:pointer;overflow-wrap:anywhere}.pr .t b{display:block}.pr .t small{display:block;color:var(--sub);font-size:13px}.pr .t em{font-style:normal;font-weight:700;color:var(--red)}.pr .t em.k{color:var(--blue)}
+.pr .x{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:8.6em}.s{border:1.5px solid var(--blue);color:var(--blue);background:var(--card);border-radius:8px;min-height:40px;min-width:52px;padding:4px 9px;font-size:14px;font-weight:600;cursor:pointer}
+.s.f{background:var(--blue);color:var(--onblue)}.s.r.f{background:var(--red);border-color:var(--red);color:#fff}.s.r{border-color:var(--red);color:var(--red)}.s:disabled{opacity:.5}.s.w{border-color:var(--green);color:var(--green)}.s.w.f{background:var(--green);color:#fff}
+.lv{display:flex;align-items:center;gap:10px;margin-bottom:10px}.lv .s{flex:1;min-height:46px;font-size:15px}.lv small{color:var(--sub);font-size:13px}
+.head button{border:0;background:none;padding:0;cursor:pointer;display:block;width:100%}
+#player .tag{display:none;background:var(--red);color:#fff;border-radius:4px;font-size:12px;padding:1px 6px;margin-right:6px;vertical-align:2px}#player.live .tag{display:inline-block}#player.live .fu details{display:none}#player.nosub [data-a=ov]{display:none}.ak{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#888;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:2px}.ak.eew,.ak.eew_chime{background:#c62828}.ak.ews{background:#6a1b9a}.ak.jalert{background:#e65100}.ak.news{background:#1565c0}.ak.rinji{background:#00838f}#player .tr button time{width:4.6em}.tr:before,.tr:after{content:"";display:block;height:70px}
+.pr.past{opacity:.55}.pr.air time{color:var(--red);font-weight:700}.pr.plan{background:var(--plan)}.pr.rec{background:var(--rec)}.pr.skip{background:var(--skip)}
+.grid{flex:1;min-height:0;overflow:auto;position:relative}
+.in{position:relative;min-width:max-content}
+.head{display:flex;position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line);padding-left:30px;width:max-content;min-width:100%}
+.head b{flex:1 0 var(--w);width:var(--w);text-align:center;padding:5px 2px;font-size:13px}
+.cols{display:flex;position:relative;padding-left:30px}
+.col{flex:1 0 var(--w);width:var(--w);position:relative;border-left:1px solid var(--line)}
+.hours{position:sticky;left:0;width:30px;margin-left:-30px;z-index:2;background:var(--bg);flex:none}
+.hours span{position:absolute;width:30px;text-align:center;font-size:13px;color:var(--sub);border-top:1px solid var(--line)}
+.p{position:absolute;left:0;right:0;border:0;border-top:1px solid var(--line);background:var(--card);text-align:left;padding:1px 5px;overflow:hidden;font-size:12px;line-height:1.35;cursor:pointer;display:flex;align-items:flex-start}
+.p time{color:var(--sub);margin-right:4px}.p.past{opacity:.55}
+.plan{background:var(--plan);box-shadow:inset 4px 0 var(--blue);padding-left:9px}
+.rec{background:var(--rec);box-shadow:inset 4px 0 var(--red);padding-left:9px}
+.skip{background:var(--skip);text-decoration:line-through}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--red);z-index:1;pointer-events:none}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+button.row{display:block;width:100%;text-align:left;cursor:pointer}
+.row small,.sub{color:var(--sub);font-size:13px}.row b{display:block;overflow-wrap:anywhere}
+details.row{padding:0}details.row>summary{padding:13px 12px;cursor:pointer;font-weight:700}details.row>summary small{font-weight:400;margin-left:6px}
+.fd{padding:0 12px 12px}.fd .btns{margin:0 0 10px}.ep{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 2px;cursor:pointer;overflow-wrap:anywhere}.ep small{display:block}.url{font-size:13px;margin-bottom:10px}
+h2{font-size:15px;margin:18px 0 8px}h2:first-child{margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.b{border:1.5px solid var(--blue);color:var(--blue);background:none;border-radius:8px;padding:8px 16px;cursor:pointer;text-decoration:none;min-height:42px}
+.b.f{background:var(--blue);color:var(--onblue);font-weight:700}.b.r{border-color:var(--red);color:var(--red)}.b.g{border-color:var(--line);color:var(--ink)}
+.b:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--blue);outline-offset:-2px}
+dialog{border:0;border-radius:14px;padding:16px;width:min(40em,calc(100vw - 20px));max-height:88dvh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}dialog h3{margin:0 0 4px;font-size:17px;overflow-wrap:anywhere}
+dialog p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}dialog video{width:100%;background:#000;border-radius:8px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px;font-size:16px}
+textarea{height:52dvh;font:13px/1.6 ui-monospace,monospace;white-space:pre;overflow:auto}
+/* 再生の画面。動画は作り直さず、見た目だけ 大きい画面 ⇔ 下の小さい帯 と切り替える(止まらないように) */
+#player{position:fixed;inset:0;z-index:50;background:#0009;display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+#player .sh{background:var(--card);border-radius:14px;padding:14px;width:min(46em,100%);max-height:100%;overflow:auto}
+#player h3{margin:0 0 8px;font-size:16px;overflow-wrap:anywhere}#player video{display:block;width:100%;aspect-ratio:16/9;background:#000}#player p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
+#player .mb{display:none}
+#player:not(.mini) .sh{display:flex;flex-direction:column}#player:not(.mini) .sh>*{flex:none}#player:not(.mini) .fu{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.fu>*{flex:none}
+@media(max-width:600px){#player:not(.mini){padding:env(safe-area-inset-top) 0 0}#player:not(.mini) .sh{width:100%;border-radius:0 0 14px 14px;align-self:flex-start;padding:10px 12px calc(8px + env(safe-area-inset-bottom))}#player:not(.mini) h3{font-size:15px;line-height:1.4;max-height:2.8em;overflow:hidden}}
+.fu .btns{margin-top:9px}
+/* 字幕の全文。再生に合わせて動く */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips .s{flex:none;white-space:nowrap;min-height:38px}
+.pod{display:block}.pod b{display:block;font-size:16px}.pod .btns{margin-top:8px}
+.cc{display:inline-block;font-size:11px;font-weight:700;line-height:1;border:1px solid currentColor;border-radius:3px;padding:2px 3px;margin-left:5px;color:var(--sub);vertical-align:2px}
+#why{display:none;position:absolute;inset:0;align-items:center;justify-content:center;padding:14px;background:#000d;color:#fff;font-size:15px;line-height:1.6;text-align:center}#why b{display:none}#player.live.why #why{display:flex}#player.mini.why #why{padding:4px;font-size:11px;line-height:1.3}#player.mini #why span{display:none}#player.mini #why b{display:inline}#player.nosub .trw{display:none}#wait{display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:var(--sub);font-size:14px;padding:10px;text-align:center}#player.waitc #wait{display:flex}
+.trw{position:relative;flex:none!important;height:calc(5 * 34px + 16px);margin-top:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden}
+.tr{position:absolute;inset:0;overflow-y:auto;padding:8px 4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tr button{display:flex;gap:9px;width:100%;border:0;background:none;text-align:left;padding:5px 7px;border-radius:7px;cursor:pointer;line-height:1.5;color:var(--sub)}
+.tr button time{flex:none;width:3.4em;text-align:right;font-size:12px;padding-top:2px;font-variant-numeric:tabular-nums}.tr button span{overflow-wrap:anywhere}
+.tr button.on{background:var(--weak);color:var(--ink);font-weight:700}.tr p{padding:0 10px}
+#back{position:absolute;right:10px;bottom:10px;box-shadow:0 2px 10px #0005}
+.fu details{margin-top:9px}.fu summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0}
+#player.mini{inset:auto 0 0 0;background:none;padding:0 8px 8px;display:block;pointer-events:none}
+#player.mini .sh{pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;padding:7px 8px 9px;margin:auto;border:1px solid var(--line);box-shadow:0 4px 18px #0005;overflow:visible}
+#player.mini .fu{display:none}
+#player .vw{position:relative;background:#000}  /* 動画は四角のまま */#player.mini .vw{flex:none;width:128px;height:72px;cursor:pointer}
+#player.mini video{width:128px;height:72px;aspect-ratio:auto;object-fit:contain;pointer-events:none}
+#player .cv{display:none;position:absolute;inset:0;background:#1d2530;color:#fff;font-size:12px;align-items:center;justify-content:center;text-align:center}#player.mini.pip .cv{display:flex}
+#player.mini h3{order:1;flex:1;min-width:0;margin:0;font-size:13px;line-height:1.4;max-height:4.2em;overflow:hidden;cursor:pointer}
+#player.mini .mb{order:2;display:flex;gap:6px;flex:none}#player .mb .s{width:44px;min-width:0;height:44px;padding:0;display:flex;align-items:center;justify-content:center}#player .mb svg{width:22px;height:22px;fill:currentColor}
+#player .pg{display:none}#player.mini .pg{display:block;position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}#player .pg i{display:block;height:100%;width:0;background:var(--blue)}
+@media(max-width:600px),(pointer:coarse){#player.mini{bottom:calc(4.2rem + env(safe-area-inset-bottom))}}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;max-width:90vw;z-index:99;display:none}
+</style></head><body>
+<nav><button data-t="guide">番組表<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M7.5 14h9M7.5 17h5"/></svg></button><button data-t="keys">キーワード<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button data-t="items">視聴<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h8M4 16h6"/><path d="M14.5 11.5l6 4-6 4z"/></svg></button><button data-t="now">ライブ<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12.5" rx="2"/><path d="M8 2.8 12 6l4-3.2"/><circle cx="12" cy="12.3" r="2.2"/></svg></button><button data-t="plan">予約状況<i id="dot" title="録画中"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7v5.3l3.4 2"/></svg></button><button data-t="pods">Podcast<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></nav>
+<main>
+<section id="guide"><div class="bar"><div id="sts" role="group" aria-label="放送局"></div><select id="dy" aria-label="日付"></select><button class="s" id="rl">↻ 更新</button><label id="pl"><input type="checkbox" id="past">放送済みも表示</label></div><div class="grid"></div></section>
+<section id="now"><div class="pad"></div></section><section id="plan"><div class="pad"></div></section>
+<section id="items"><div class="pad"><div class="chips" id="fs" role="group" aria-label="番組で絞り込む"></div><input id="find" type="search" placeholder="題名・内容で絞り込む(字幕も探せます)" aria-label="録画を絞り込む"><div id="list" style="margin-top:10px"></div></div></section>
+<section id="pods"><div class="pad"></div></section>
+<section id="keys"><div class="pad"><p class="sub">1行に1つ。書き方はこの中の説明のとおりです。</p><textarea id="kw" spellcheck="false" aria-label="キーワード"></textarea><div class="btns"><button class="b f" id="save">保存して予約を更新</button></div></div></section>
+</main><dialog id="dlg"></dialog>
+<div id="player" role="dialog" aria-label="再生" hidden><div class="sh"><h3></h3><div class="vw"><video controls playsinline autopictureinpicture x-webkit-airplay="allow"></video><div class="cv">小窓で<br>再生中</div><div id="why" role="status"><span></span><b>いまは見られません</b></div></div><div class="pg"><i></i></div>
+<div class="mb"><button class="s" data-a="pp" aria-label="一時停止"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button class="s r" data-a="close" aria-label="停止して閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button></div>
+<div class="fu"><div class="btns"><button class="b f" data-a="pip">小窓で再生</button><button class="b" data-a="mini">下に小さく</button><button class="b" data-a="ov">字幕を重ねる</button><button class="b g" data-a="close">閉じる</button><button class="b" data-a="old">前の回</button><button class="b" data-a="new">次の回</button></div>
+<div class="trw"><div class="tr" aria-label="字幕の全文"></div><div id="wait">受信を始めています…</div><button class="s f" id="back" data-a="back" hidden>いまの位置へ</button></div>
+<details><summary>番組の内容・ダウンロード・削除</summary><p></p>
+<div class="btns"><a class="b" download>ダウンロード</a><button class="b r" data-a="del">この録画を消す</button></div></details></div></div></div><div id="msg" role="status"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),D=$('#dlg'),W='日月火水木金土';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// 朝5時までは前の日の24〜28時台として書く。終わりの時刻は、始まり(b)の日を基準にする
+// 局のロゴ。無い局は名前を字で出す
+const lg=(id,n)=>`<img class="lg" src="logo_${esc(id)}.png" alt="${esc(n)}" title="${esc(n)}" onerror="this.replaceWith(this.alt+' ')">`;
+const hm=(t,b=t)=>{const d=new Date(t*1e3),c=new Date((b-18000)*1e3),z=new Date(c.getFullYear(),c.getMonth(),c.getDate());
+  const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-z)/864e5);return `${d.getHours()+24*n}:${String(d.getMinutes()).padStart(2,0)}`};
+const md=t=>{const d=new Date((t-18000)*1e3);return `${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})`};
+let mt;function say(s){const m=$('#msg');m.textContent=s;m.style.display='block';clearTimeout(mt);mt=setTimeout(()=>m.style.display='none',4500)}
+async function api(p,body){
+  const r=await fetch('api/'+p,body?{method:'POST',headers:{'X-Dtvpod':'1','Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const j=await r.json().catch(()=>({error:'サーバーの応答を読めません'}));
+  if(!r.ok)throw Error(j.error||r.status);return j}
+const fail=e=>say(e.message==='Failed to fetch'||e.message==='Load failed'?'サーバーにつながりません':e.message);
+async function act(b,p,x){b.disabled=true;try{say((await api(p,x)).message);D.close();await show()}catch(e){fail(e);b.disabled=false}}
+let day='',tab='',first=true,AL=null;  // AL: 速報を見張る局(使わない設定なら null)
+const H=150;
+// 見る局。スマホは1局ずつ、PC は全局の表が最初。選んだ局は次に開いたときも使う
+let sta=(()=>{try{return localStorage.sta}catch(e){}})()||(innerWidth<700?'':'all');
+function show(){return ({guide,plan,items,pods,keys,now})[tab]().catch(fail)}
+function go(t){tab=t;history.replaceState(0,'','#'+t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));show()}
+async function guide(){
+  const g=await api('guide'+(day?'?day='+day:'')),box=$('.grid'),x=box.scrollLeft,y=box.scrollTop;if(g.to-g.from>=86400)day=g.day;
+  $('#dy').hidden=g.to-g.from<86400;
+  const t0=new Date(g.now*1e3-5*36e5);$('#dy').innerHTML=[...Array(8)].map((_,i)=>{const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i),
+    k=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,0)}${String(d.getDate()).padStart(2,0)}`;
+    return `<option value="${k}" ${k===day?'selected':''}>${i?'':'今日 '}${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})</option>`}).join('');
+  if(sta!=='all'&&!g.stations.some(s=>s.id===sta))sta=g.stations[0].id;
+  const sh=g.stations.map(s=>`<button data-s="${s.id}"><img src="logo_${s.id}.png" alt="${esc(s.name)}" title="${esc(s.name)}" onerror="this.replaceWith(this.alt)"></button>`).join('')+'<button data-s="all">全局の表</button>';
+  if($('#sts').dataset.k!==String(g.stations.map(s=>s.id))){$('#sts').dataset.k=g.stations.map(s=>s.id);$('#sts').innerHTML=sh}
+  document.querySelectorAll('#sts button').forEach(b=>{const on=b.dataset.s===sta;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#pl').hidden=sta==='all';G=g;$('#dot').classList.toggle('on',g.stations.some(s=>s.programs.some(p=>p.state==='rec')));
+  if(sta!=='all'){const L=g.stations.find(s=>s.id===sta).programs.filter(p=>$('#past').checked||p.start+p.dur>g.now);
+   const today=g.now>=g.from&&g.now<g.to,sn=g.stations.find(s=>s.id===sta).name;
+   box.innerHTML='<div class="one">'+(today?`<div class="lv"><button class="s w f" data-live="${sta}">▶ ${esc(sn)} をいま見る</button></div>`:'')+(L.length?'<div class="box">'+L.map(p=>{const e=p.start+p.dur,past=e<=g.now,air=p.start<=g.now&&!past,t=p.state;
+    return `<div class="pr ${t} ${past?'past':air?'air':''}" data-id="${p.id}"><time>${hm(p.start)}<small>${Math.round(p.dur/60)}分</small></time><button class="t"><b>${esc(p.title)}${p.cc?'<span class="cc" title="字幕放送">字</span>':''}</b>${t==='rec'?'<em>● 録画中</em>':t==='plan'?'<em class="k">録画予約</em>':t==='skip'?'<small>取り消し済み</small>':air?'<em>放送中</em>':''}</button>`+
+     (past?'':`<div class="x">${air?`<button class="s w f" data-live="${sta}">見る</button>`:''}${t==='rec'?'<button class="s r" data-x="stop">録画停止</button>':t==='plan'?'<button class="s r" data-x="skip">取消</button>':'<button class="s f" data-x="add">録画</button>'}${t==='plan'||t==='rec'?'':'<button class="s" data-x="week">毎週</button>'}</div>`)+'</div>'}).join('')+'</div>':'<p class="sub">'+(g.to-g.from<86400?'番組情報をまだ受けていません(Airspy が空いた時間に集めます)。':'この日の番組はありません。')+'</p>')+'</div>';
+   if(first){first=false;box.scrollTop=0}else box.scrollTop=y;
+   return}
+  const nh=Math.ceil((g.to-g.from)/3600),h0=new Date(g.from*1e3).getHours(),px=s=>(s-g.from)/3600*H,tot=nh*H;
+  box.style.setProperty('--w',innerWidth<700?'128px':'140px');
+  box.innerHTML=`<div class="in"><div class="head">${g.stations.map(s=>`<b>${g.now>=g.from&&g.now<g.to?`<button data-live="${s.id}" title="${esc(s.name)} をいま見る">${lg(s.id,s.name)}</button>`:lg(s.id,s.name)}</b>`).join('')}</div><div class="cols" style="height:${tot}px"><div class="hours">${[...Array(nh)].map((_,i)=>{const h=(h0+i)%24;return `<span style="top:${i*H}px">${h<5?h+24:h}</span>`}).join('')}</div>`+
+   g.stations.map(s=>`<div class="col">${s.programs.map(p=>{const a=Math.max(0,px(p.start)),b=Math.min(tot,px(p.start+p.dur));
+     return `<button class="p ${p.state} ${p.start+p.dur<g.now?'past':''}" data-id="${p.id}" style="top:${a}px;height:${Math.max(b-a,3)}px" title="${esc(hm(p.start)+' '+p.title)}"><span><time>${hm(p.start)}</time>${esc(p.title)}</span></button>`}).join('')}</div>`).join('')+
+   (g.now>=g.from&&g.now<g.to?`<div class="now" style="top:${px(g.now)}px"></div>`:'')+'</div></div>';
+  if(first){first=false;box.scrollTop=Math.max(0,px(g.now)-90)}else{box.scrollLeft=x;box.scrollTop=y}
+}
+let G,PL={};
+$('#dy').onchange=e=>{day=e.target.value;first=true;show()};
+$('#sts').onclick=e=>{const b=e.target.closest('button');if(!b)return;sta=b.dataset.s;try{localStorage.sta=sta}catch(e){}first=true;show()};
+$('#past').onchange=()=>{first=true;show()};
+$('#rl').onclick=async e=>{const b=e.target;b.disabled=true;await show();b.disabled=false;say('更新しました')};
+$('.grid').onclick=e=>{const l=e.target.closest('[data-live]');if(l)return live(l.dataset.live);const b=e.target.closest('[data-id]');if(!b)return;const id=+b.dataset.id,x=e.target.closest('[data-x]'),a=x&&x.dataset.x;
+  if(!x)open1(id,b.className);else if(a==='week')open1(id,b.className,true);
+  else if(a==='stop'){if(confirm('録画を停止しますか?ここまでの分は残ります。'))act(x,'stop',{id})}else act(x,'manual',{id,action:a})};
+async function open1(id,cls,week){try{
+  const p=await api('program?id='+id),st=G?.stations.flatMap(s=>s.programs).find(q=>q.id===id)||{},s=st.state||(/plan|rec|skip/.exec(cls||'')||[''])[0],why=st.reason||PL[id]||'',past=p.start+p.dur<Date.now()/1e3;
+  D.innerHTML=`<h3>${esc(p.title)}</h3><div class="sub">${md(p.start)} ${hm(p.start)}〜${hm(p.start+p.dur,p.start)}(${Math.round(p.dur/60)}分) ${lg(p.station,p.stationName)}${esc(p.stationName)}</div>`+
+   (s==='rec'?'<p><b>録画中</b></p>':s==='plan'?`<p><b>録画予約あり</b><br><span class="sub">${esc(why)}</span></p>`:s==='skip'?'<p><b>この回は取り消し済み</b></p>':'')+
+   `<div class="btns">${past?'':s==='rec'?'<button class="b r" data-a="stop">録画停止</button>':s==='plan'?'<button class="b r" data-a="skip">この回を取り消す</button>':s==='skip'?'<button class="b f" data-a="add">この回を録画</button><button class="b g" data-a="clear">取り消しを戻す</button>':'<button class="b f" data-a="add">この回を録画</button>'}<button class="b" data-a="week">毎週録画…</button><button class="b g" data-a="close">閉じる</button></div>
+   <div id="wk" hidden><p class="sub">キーワードに足す行です。直してから登録できます(day= は曜日、time= は始まる時刻の範囲)。</p><input id="wl" value="${esc(p.weekly)}" aria-label="足す行"><div class="btns"><button class="b f" data-a="weekok">この内容で毎週録画</button></div></div>
+   <p>${esc(p.desc)}</p>`;
+  D.onclick=e=>{if(e.target===D)return D.close();const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+   if(a==='close')D.close();else if(a==='week'){$('#wk').hidden=false;$('#wl').focus()}
+   else if(a==='weekok')act(b,'keyword_add',{line:$('#wl').value});
+   else if(a==='stop'){if(confirm('録画を停止しますか?ここまでの分は残ります。'))act(b,'stop',{id})}else act(b,'manual',{id,action:a})};
+  D.showModal();if(week)$('#wk').hidden=false}catch(e){fail(e)}}
+// 速報の記録(緊急地震速報・緊急警報放送・ニュース速報)。録画があれば「見る」で再生
+const AK={eew:'地震',eew_chime:'地震',ews:'警報',jalert:'国民保護',rinji:'臨時',news:'速報'};
+async function alerts(){const a=await api('alerts');const L=a.alerts.slice(0,30),n=esc(a.alert.name);
+  $('#list').innerHTML=`<div class="lv"><button class="s w f" data-live="${a.alert.id}">▶ ${n}をいま見る</button></div><h2>速報の記録</h2>`+(L.map(e=>`<div class="row al"><b><span class="ak ${e.kind}">${AK[e.kind]||e.kind}</span>${esc(e.text)}</b><small>${md(e.time+18000)} ${hms(e.time)}${e.score!=null?' ・ 似ている度合い '+e.score:''}${e.pid&&!e.file?' ・ 録画は変換中か削除済み':''}</small>${e.file?`<div class="btns"><button class="b" data-af="${esc(e.file)}">見る</button></div>`:''}</div>`).join('')||'<p class="sub">まだありません。</p>')+
+   '<p class="sub">緊急地震速報・緊急警報放送・国民保護情報・ニュース速報などのうち、dtvpod.conf で選んだものを'+n+'で見張り、場面を録画します。身を守るための通知には使わないでください。</p>'}
+const hms=t=>new Date(t*1e3).toTimeString().slice(0,8);
+async function plan(){
+  const s=await api('status');let last='';$('#dot').classList.toggle('on',s.recording.length>0);PL=Object.fromEntries(s.plan.map(p=>[p.id,p.reason]));
+  $('#plan .pad').innerHTML=`<h2>録画中</h2>`+(s.recording.map(r=>`<div class="row rec"><b>${esc(r.title)}</b><small>${lg(r.station,s.stations[r.station])}${hm(r.start)}〜${hm(r.end,r.start)}</small>${r.id?`<div class="btns"><button class="b r" data-stop="${r.id}">録画停止</button></div>`:''}</div>`).join('')||'<p class="sub">いま録画中の番組はありません。</p>')+
+   (s.converting?`<p class="sub">変換中・変換待ち ${s.converting}本</p>`:'')+`<p class="sub">保存先の空き ${Math.round(s.free/1e9)}GB ・ 自動で消す日数 ${+s.keep?esc(s.keep)+'日':'なし(消さない)'}</p>`+
+   s.plan.map(p=>{const d=md(p.start),h=d!==last?`<h2>${d}</h2>`:'';last=d;return h+`<button class="row" data-id="${p.id}"><b>${esc(p.title)}</b><small>${lg(p.station,s.stations[p.station])}${hm(p.start)}(${Math.round(p.dur/60)}分)${/個別/.test(p.reason)?' ・ 個別に指定':''}</small></button>`}).join('')}
+$('#plan').onclick=async e=>{const f=e.target.closest('[data-af]');if(f){if(!I.length){try{I=(await api('items')).items}catch(x){}}const x=I.find(i=>i.file===f.dataset.af);if(x)play(x,[x]);return}
+  const a=e.target.closest('[data-stop]'),b=e.target.closest('[data-id]');
+  if(a){if(confirm('録画を停止しますか?ここまでの分は残ります。'))act(a,'stop',{id:+a.dataset.stop})}else if(b)open1(+b.dataset.id,'plan')};
+let I=[];
+// 視聴: 番組(フィード)で分けて選び、題名・内容で絞り込んで再生する
+let FD=[],fsel=localStorage.fsel||'';
+async function items(){const r=await api('items');I=r.items;AL=r.alert;FD=r.feeds.map(([n])=>n).slice(1);if(fsel==='!al'?!AL:fsel&&!FD.includes(fsel))fsel='';
+  $('#fs').innerHTML=(AL?`<button class="s r ${fsel==='!al'?'f':''}" data-n="!al">⚠ 速報</button>`:'')+[['','すべて']].concat(FD.map(n=>[n,n])).map(([k,n])=>`<button class="s ${k===fsel?'f':''}" data-n="${esc(k)}">${esc(n)}<small> ${(k?I.filter(x=>x.feeds.includes(k)):I).length}</small></button>`).join('');
+draw()}
+let cap=100,shown=[];
+function draw(){$('#find').hidden=fsel==='!al';if(fsel==='!al')return alerts().catch(fail);const q=$('#find').value.normalize('NFKC').toLowerCase().trim(),L=I.filter(x=>(!fsel||x.feeds.includes(fsel))&&(!q||(x.title+x.desc+x.station).normalize('NFKC').toLowerCase().includes(q)));shown=L;
+  $('#list').innerHTML=(q.length>=2?`<button class="b" id="cs">字幕から「${esc($('#find').value.trim())}」を探す</button>`:'')+`<p class="sub">${L.length}本 ・ ${(L.reduce((a,x)=>a+x.size,0)/1e9).toFixed(1)}GB</p>`+L.slice(0,cap).map(x=>`<button class="row" data-f="${x.file}"><b>${esc(x.title)}</b><small>${lg(x.sid,x.station)}${Math.round(x.dur/60)}分 ${Math.round(x.size/1e6)}MB ${x.subs?'字幕あり':'字幕なし'}</small></button>`).join('')+(L.length>cap?'<button class="b" id="more">もっと見る</button>':'')||'<p class="sub">まだ録画がありません。</p>'}
+$('#find').oninput=()=>{cap=100;draw()};
+$('#find').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&$('#find').value.trim().length>=2){e.preventDefault();capsearch().catch(fail)}};
+$('#fs').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;fsel=b.dataset.n;try{localStorage.fsel=fsel}catch(x){}
+  document.querySelectorAll('#fs .s').forEach(x=>x.classList.toggle('f',x===b));cap=100;draw()};
+async function capsearch(){const q=$('#find').value.trim();$('#list').innerHTML='<p class="sub">字幕を探しています…</p>';
+  const r=await api('search?q='+encodeURIComponent(q)),F=Object.fromEntries(I.map(x=>[x.file,x]));let last='';CH=r.hits.filter(h=>F[h.file]);
+  $('#list').innerHTML=`<button class="b" id="cb">← 録画の一覧に戻る</button><p class="sub">字幕に「${esc(q)}」を含む場面 ${CH.length}${r.more?'件以上(新しい録画から300件まで)':'件'}</p>`+CH.map((h,i)=>{const x=F[h.file],hd=h.file!==last?`<h2>${esc(x.title)}</h2>`:'';last=h.file;
+    const at=x.origin?hms(x.origin+h.t):Math.floor(h.t/60)+'分'+String(Math.floor(h.t%60)).padStart(2,0)+'秒';
+    return hd+`<button class="row" data-c="${i}"><b>${esc(h.text)}</b><small>${at}${h.after?' ・ '+esc(h.after.slice(0,40)):''}</small></button>`}).join('')}
+let CH=[];
+$('#list').onclick=e=>{if(e.target.id==='cs')return capsearch().catch(fail);if(e.target.id==='cb')return draw();
+  const c=e.target.closest('[data-c]');if(c){const h=CH[+c.dataset.c],x=I.find(i=>i.file===h.file);if(x){play(x,[x]);V.addEventListener('loadedmetadata',()=>{V.currentTime=Math.max(0,h.t-3)},{once:true})}return}
+  const l=e.target.closest('[data-live]');if(l)return live(l.dataset.live);const f=e.target.closest('[data-af]');if(f){const x=I.find(i=>i.file===f.dataset.af);if(x)play(x,[x]);return}if(e.target.id==='more'){cap+=200;return draw()}const b=e.target.closest('[data-f]');if(b)play(shown.find(i=>i.file===b.dataset.f),shown)};
+// L は前後の回へ移るための並び(新しい順)
+const P=$('#player'),V=$('video',P);let cur=null,curL=null;
+// 小さい帯では、標準の操作ボタンと字幕を消して映像だけにする(映像が隠れるため)。広げると元に戻す
+let subs=true;
+// 動画の中の字幕。録画は <track>、ライブは届いた字幕をその場で差し込む専用の字幕(1つを使い回す)
+// 動画に字幕を重ねるか(ライブ・録画とも。字幕枠があるので、ふだんは重ねない。小窓のときは重ねる)。選んだものを覚える
+// Podcast アプリ用の MP4 には字幕が埋め込んであり、そちらは今までどおり出る
+let OV=localStorage.liveOv==='1';
+let LTK=null;const tk=()=>{if(LV)return LTK;const e=V.querySelector('track');return e&&e.track};
+const ovLabel=()=>{$('[data-a=ov]',P).textContent=OV?'字幕を重ねない':'字幕を重ねる'};
+function ltk(){if(!LTK){LTK=V.addTextTrack('subtitles','日本語(ライブ)','ja')}for(const c of [...(LTK.cues||[])])LTK.removeCue(c);LTK.mode=LV?(OV?'showing':'hidden'):'disabled';return LTK}
+function mini(on){if(on===P.classList.contains('mini'))return;const t=tk();
+  if(on){if(t)subs=t.mode==='showing';V.removeAttribute('controls')}else V.setAttribute('controls','');
+  if(t&&!inPip())t.mode=on?'hidden':subs?'showing':'hidden';P.classList.toggle('mini',on);if(!on)requestAnimationFrame(()=>sync(true))}
+// 字幕の全文。再生の時刻に合わせて、いまの行を真ん中へ送る。手で動かしたら追いかけるのをやめ、「いまの位置へ」で戻る
+const R=$('.tr',P),BK=$('#back');let cues=[],at=-1,follow=true;
+const ts=s=>s.split(':').reduce((a,x)=>a*60+parseFloat(x),0),clock=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60;return (h?h+':'+String(m).padStart(2,0):m)+':'+String(t%60).padStart(2,0)};
+async function script(x){cues=[];at=-1;follow=true;BK.hidden=true;R.scrollTop=0;
+  P.classList.toggle('nosub',!x.vtt);if(!x.vtt){R.innerHTML='';return}
+  R.innerHTML='<p class="sub">字幕を読み込んでいます…</p>';
+  try{const q=await fetch(x.vtt);if(!q.ok)throw 0;const t=await q.text();if(cur!==x)return;
+    for(const b of t.replace(/\r/g,'').split(/\n{2,}/)){const L=b.split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)continue;
+      const m=L[i].match(/([\d:.]+)\s*-->\s*([\d:.]+)/),w=L.slice(i+1).join(' ').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').trim();if(m&&w)cues.push([ts(m[1]),w])}
+    R.innerHTML=cues.map(([a,w],i)=>`<button data-i="${i}"><time>${x.origin?clk(x.origin+a):clock(a)}</time><span>${esc(w)}</span></button>`).join('')||'<p class="sub">この録画に字幕はありません。</p>';sync(true)
+  }catch(e){if(cur===x)R.innerHTML='<p class="sub">字幕を読み込めませんでした。</p>'}}
+function sync(force){if(!cues.length||P.hidden||P.classList.contains('mini'))return;
+  const now=LV?liveNow():V.currentTime;let a=0,b=cues.length;while(a<b){const m=(a+b)>>1;cues[m][0]<=now+.15?a=m+1:b=m}a--;
+  if(a===at&&!force)return;R.children[at]?.classList.remove('on');at=a;
+  if(LV&&a>=0&&P.classList.contains('waitc')){P.classList.remove('waitc','nosub');R.querySelectorAll('p').forEach(e=>e.remove())}
+  if(LV)for(let i=a;i>=0&&R.children[i]&&R.children[i].classList.contains('fut');i--)R.children[i].classList.remove('fut');  // ライブは映像が追いついた行から出す
+  const e=R.children[a];e?.classList.add('on');
+  if(follow){const y=e?e.offsetTop-(R.clientHeight-e.offsetHeight)/2:0;R.scrollTo({top:y,behavior:force||Math.abs(y-R.scrollTop)>R.clientHeight*2?'auto':'smooth'})}}
+const free=()=>{if(cues.length&&follow){follow=false;BK.hidden=false}};
+R.addEventListener('touchmove',free,{passive:true});R.addEventListener('wheel',free,{passive:true});R.addEventListener('pointerdown',e=>{if(e.target===R)free()});
+R.addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End)/.test(e.key))free()});
+R.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;if(LV){const t=V.currentTime+cues[+b.dataset.i][0]-liveNow(),q=V.seekable;if(!q.length||t<q.start(0)||t>q.end(q.length-1))return say('その場面はもう見られません');V.currentTime=t}else V.currentTime=cues[+b.dataset.i][0]+.01;follow=true;BK.hidden=true;V.play().catch(()=>{});sync(true)};
+V.addEventListener('timeupdate',()=>sync());V.addEventListener('seeked',()=>sync());addEventListener('resize',()=>sync(true));
+const ppIcon=()=>{const b=$('[data-a=pp]',P);$('path',b).setAttribute('d',V.paused?'M7 4l13 8-13 8z':'M6 4h4v16H6zM14 4h4v16h-4z');b.setAttribute('aria-label',V.paused?'再生':'一時停止')};
+V.addEventListener('play',ppIcon);V.addEventListener('pause',ppIcon);
+V.addEventListener('timeupdate',()=>$('.pg i',P).style.width=(V.duration?V.currentTime/V.duration*100:0)+'%');
+const inPip=()=>V.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===V;
+function play(x,L){cur=x;curL=L||null;const k=L?L.indexOf(x):-1;
+  $('h3',P).innerHTML=lg(x.sid,x.station)+esc(x.title);P.classList.remove('live');LV=null;clearTimeout(LT);if(LTK)ltk();$('p',P).textContent=x.desc;$('a',P).href=x.file;
+  for(const[a,on]of[['old',L&&k+1<L.length],['new',k>0]]){const b=$(`[data-a=${a}]`,P);b.hidden=!L;b.disabled=!on}
+  V.querySelectorAll('track').forEach(t=>t.remove());V.src=x.file;
+  if(x.vtt){const t=document.createElement('track');Object.assign(t,{kind:'subtitles',srclang:'ja',label:'日本語',src:x.vtt,default:OV});V.append(t);t.track.mode=OV?'showing':'hidden'}subs=OV;ovLabel();
+  mini(false);P.hidden=false;$('details',P).open=!x.vtt;script(x);$('.sh',P).scrollTop=0;V.play().catch(()=>{});
+  // ロック画面やほかのアプリの使用中にも、題名と操作ボタンを出す
+  if('mediaSession'in navigator&&window.MediaMetadata){const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:x.title,artist:x.station,artwork:[{src:'app_icon.png',sizes:'512x512',type:'image/png'}]});
+    const h={play:()=>V.play(),pause:()=>V.pause(),seekbackward:()=>V.currentTime-=15,seekforward:()=>V.currentTime+=15};for(const n in h)try{m.setActionHandler(n,h[n])}catch(e){}}}
+function stopPlay(keep){P.classList.remove('waitc');if(LV&&LV.sid!==keep)fetch('api/live',{method:'POST',keepalive:true,headers:{'X-Dtvpod':'1','Content-Type':'application/json'},body:JSON.stringify({station:LV.sid,stop:true})}).catch(()=>{});
+  LV=null;if(LTK)ltk();clearTimeout(LT);P.classList.remove('live');if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});else if(inPip())V.webkitSetPresentationMode('inline');
+  V.pause();V.querySelectorAll('track').forEach(t=>t.remove());V.removeAttribute('src');V.load();P.hidden=true;cur=null;cues=[];R.innerHTML=''}
+function pip(){const no=()=>say(navigator.standalone?'ホーム画面から開いた状態では小窓にできないようです。Safari で開いて試してください':'小窓にできませんでした。動画を全画面にしてから、ホームに戻ってみてください');
+  if(inPip()){document.pictureInPictureElement?document.exitPictureInPicture():V.webkitSetPresentationMode('inline');return}
+  if(V.paused)V.play().catch(()=>{});
+  try{if(V.webkitSetPresentationMode&&V.webkitSupportsPresentationMode('picture-in-picture')){V.webkitSetPresentationMode('picture-in-picture');setTimeout(()=>{if(!inPip())no()},1500)}
+    else if(V.requestPictureInPicture)V.requestPictureInPicture().catch(no);else no()}catch(e){no()}}
+const pipOn=()=>{const on=inPip();$('[data-a=pip]',P).textContent=on?'小窓をやめる':'小窓で再生';P.classList.toggle('pip',on);if(!P.hidden){mini(on);const t=tk();if(on&&t)t.mode='showing'}};
+['webkitpresentationmodechanged','enterpictureinpicture','leavepictureinpicture'].forEach(n=>V.addEventListener(n,()=>setTimeout(pipOn)));
+P.onclick=e=>{if(e.target===P)return mini(true);if(P.classList.contains('mini')&&e.target.closest('h3,.vw'))return mini(false);
+  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,k=curL?curL.indexOf(cur):-1;
+  if(a==='pip')pip();else if(a==='mini')mini(true);else if(a==='ov'){OV=!OV;try{localStorage.liveOv=OV?'1':'0'}catch(x){}subs=OV;const t=tk();if(t&&!P.classList.contains('mini'))t.mode=OV?'showing':'hidden';ovLabel()}else if(a==='back'){follow=true;BK.hidden=true;sync(true)}else if(a==='pp')V.paused?V.play().catch(()=>{}):V.pause();else if(a==='close')stopPlay();
+  else if(a==='old')play(curL[k+1],curL);else if(a==='new')play(curL[k-1],curL);
+  else if(a==='del'&&confirm('この録画を消しますか?元に戻せません。\n'+cur.title)){const f=cur.file;act(b,'delete',{file:f}).then(()=>{b.disabled=false;if(!I.some(x=>x.file===f))stopPlay()})}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden&&!D.open)mini(true)});
+// Podcast: 購読するためのフィードの一覧。再生は「視聴」で
+// ライブ視聴。サーバーが放送を包み直し、ここでは目次(m3u8)を再生する。字幕は届いた時刻つきで数秒ごとに取りに行く
+let LV=null,LT=0,LAG=10;
+const clk=t=>hm(t)+':'+String(Math.floor(t)%60).padStart(2,0);
+// いま画面に出ている映像の放送時刻。Safari は目次の時刻から直接分かる。
+// ほか(PC の Chrome など)は「映像の0秒が放送の何時か」(t0)を見積もる。読み込み済みの終わりは最新の区切りより先には行かないので、
+// 「最新の区切りの放送時刻 - 読み込み済みの終わり」の最小値が t0 に近い。一時停止や復帰で再生位置が変わっても t0 は変わらない
+function liveNow(){const d=V.getStartDate&&V.getStartDate(),t=d&&d.getTime();if(t&&!isNaN(t))return t/1e3+V.currentTime;
+  if(LV&&LV.t0!=null)return LV.t0+V.currentTime;return Date.now()/1e3-LAG}
+function guessT0(L){const b=V.buffered;if(!L.edge||!b.length||V.readyState<1)return;const e=L.edge-b.end(b.length-1);if(L.t0==null||e<L.t0)L.t0=e}
+// 動画の中の字幕。新しく届いた分だけ足し、置いたものは消さない(iPhone は消した字幕が画面に残り、重なって見えた)。
+// 時刻の対応(z)が0.7秒以上ずれた状態が3回続いたときだけ、一度隠してから入れ替える。小窓や裏に回っている間は入れ替えない
+// (小窓で過去の字幕が繰り返し出た)。終わってから20秒たった字幕は外し、過去の字幕を持ち続けない
+function place(){const L=LV;if(!L||!L.started||!window.VTTCue||!LTK||V.readyState<1)return;const z=liveNow()-V.currentTime,now=V.currentTime;
+  if(L.z!=null&&Math.abs(z-L.z)>=.7&&!inPip()&&!document.hidden)L.bad=(L.bad||0)+1;else L.bad=0;
+  if(L.z==null||L.bad>=3){L.z=z;L.bad=0;LTK.mode='hidden';for(const c of [...(LTK.cues||[])])LTK.removeCue(c);L.added=0;L.lastCue=null;
+    LTK.mode=inPip()||(OV&&!P.classList.contains('mini'))?'showing':'hidden'}
+  for(const c of [...(LTK.cues||[])])if(c.endTime<now-20&&c!==L.lastCue)try{LTK.removeCue(c)}catch(x){}
+  for(;L.added<cues.length;L.added++){const[t,w]=cues[L.added],p=L.lastCue;let a=Math.max(t-L.z,0);
+    if(p&&a<p.startTime-1)continue;   // 前の字幕より古いものは置かない(詰めて出すと、過去の字幕が次々に流れる)
+    if(p&&p.endTime>a){p.endTime=Math.max(a,p.startTime+.3);a=Math.max(a,p.endTime)}   // 前の字幕は次が出るまで。2行同時には出さない
+    const e=a+8;if(e<now-2)continue;   // もう終わった字幕は置かない
+    const c=new VTTCue(a,e,w);c.line=0;try{LTK.addCue(c);L.lastCue=c}catch(x){}}}
+async function live(sid){const st=G&&G.stations.find(s=>s.id===sid),n=st?st.name:sid,pg=st&&st.programs.find(p=>p.start<=Date.now()/1e3&&p.start+p.dur>Date.now()/1e3);
+  stopPlay(sid);cur={live:sid};LV={sid,after:0,started:false};P.classList.add('live');P.classList.remove('why');P.classList.toggle('nosub',!(pg&&pg.cc));P.classList.add('waitc');if(!(pg&&pg.cc))say('受信を始めています(10秒ほど)。この番組は字幕放送ではありません');ltk();subs=OV;ovLabel();
+  LV.n=n;LV.pid=pg&&pg.id;$('h3',P).innerHTML='<span class="tag">ライブ</span>'+lg(sid,n)+esc(pg?pg.title:n);$('p',P).textContent='';
+  for(const a of ['old','new'])$(`[data-a=${a}]`,P).hidden=true;
+  cues=[];at=-1;follow=true;BK.hidden=true;R.innerHTML='';$('#wait').innerHTML='受信を始めています…';
+  mini(false);P.hidden=false;
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:pg?pg.title:n,artist:n+'(ライブ)',artwork:[{src:'app_icon.png',sizes:'512x512',type:'image/png'}]});
+  try{await api('live',{station:sid})}catch(e){fail(e);return stopPlay()}
+  poll()}
+async function poll(){const L=LV;if(!L||P.hidden)return;let r;
+  try{r=await api('live?station='+L.sid+'&after='+L.after)}catch(e){r=null}
+  if(LV!==L)return;
+  if(r&&!r.on){if(L.started){say('ライブ視聴が終わりました');return stopPlay()}try{await api('live',{station:L.sid})}catch(e){fail(e);return stopPlay()}}
+  if(r&&r.on&&!L.started&&(r.why||'')!==(L.why||'')){L.why=r.why||'';$('#why span').textContent=L.why;P.classList.toggle('why',!!L.why);$('#wait').textContent=L.why?'受信が始まると、ここに字幕が並びます':'受信を始めています…'}
+  if(r&&r.on){LAG=r.seg*4+2;if(r.programs)L.progs=r.programs;if(L.started&&L.gen&&r.gen!==L.gen){ltk();L.z=null;L.t0=null;L.started=false;L.again=true;L.tries++;V.removeAttribute('src');V.load()}if(!L.started)L.gen=r.gen;if(r.edge){L.edge=r.edge;guessT0(L)}
+    if(r.ready&&!L.started){L.started=true;P.classList.remove('why');L.url=r.url;if(!L.again)L.tries=0;V.src=r.url+(L.again?'?r='+L.tries:'');V.play().catch(()=>{});if(!cues.length)R.innerHTML=''}
+    if(r.cues.length){if(!cues.length)R.innerHTML='';P.classList.remove('waitc','nosub');L.after=r.cues[r.cues.length-1][0];  // 映像より先に届いた字幕も、すぐ枠に並べる
+
+      for(const[,t,w]of r.cues){const k=w.replace(/\s/g,'');if(cues.slice(-20).some(c=>Math.abs(c[0]-t)<=1&&c[1].replace(/\s/g,'')===k))continue;cues.push([t,w]);R.insertAdjacentHTML('beforeend',`<button data-i="${cues.length-1}" class="fut"><time>${clk(t)}</time><span>${esc(w)}</span></button>`)}
+      while(cues.length>300){cues.shift();if(L.added)L.added--;R.firstElementChild.remove();at--;[...R.children].forEach((b,i)=>b.dataset.i=i)}
+      place();sync(true)}
+    else if(L.started&&!cues.length)$('#wait').textContent='字幕が届くと、ここに並びます'}
+  LT=setTimeout(poll,3000)}
+setInterval(()=>{if(LV&&!V.paused){place();sync()}if(LV)retitle()},1000);
+// ライブの番組名を、いま映っている時刻の番組に合わせる(放送より遅れて流れるので、時計ではなく映像の時刻で)
+function retitle(){const L=LV;if(!L.progs)return;const t=L.started?liveNow():Date.now()/1e3,p=L.progs.find(p=>p.start<=t&&t<p.start+p.dur);
+  if(!p||p.id===L.pid)return;L.pid=p.id;$('h3',P).innerHTML='<span class="tag">ライブ</span>'+lg(L.sid,L.n)+esc(p.title)+(p.cc?'<span class="cc" title="字幕放送">字</span>':'');
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:p.title,artist:L.n+'(ライブ)',artwork:[{src:'app_icon.png',sizes:'512x512',type:'image/png'}]})}
+['playing','seeked','loadedmetadata','progress'].forEach(n=>V.addEventListener(n,()=>{if(LV){if(n==='progress')guessT0(LV);place();sync(n!=='progress')}}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&!P.hidden)setTimeout(()=>{place();sync(true)},300)});
+// ライブで再生に失敗したら、少し待って読み込み直す(5回まで)
+// (サーバーで包み直しをやり直したときも、ここに来る。準備ができてから poll が再生し直す)
+V.addEventListener('error',()=>{const L=LV;if(!L||!L.started)return;if(++L.tries>8)return say('ライブ映像を再生できませんでした');
+  ltk();L.z=null;L.t0=null;L.started=false;L.again=true;V.removeAttribute('src');V.load()});
+let F=[];
+async function pods(){const r=await api('items');I=r.items;
+  F=r.feeds.map(([n,f],i)=>({n,url:r.base.replace(/\/$/,'')+'/'+f,L:i?I.filter(x=>x.feeds.includes(n)):I}));
+  $('#pods .pad').innerHTML='<p class="sub">Podcast アプリで購読すると、新しい回が自動で届きます。番組を見るときは「視聴」タブへ。</p>'+F.map((f,i)=>`<div class="row pod" data-i="${i}"><b>${esc(f.n)}</b><small>${f.L.length}本${f.L[0]?' ・ 最新 '+md(f.L[0].start):''}</small>
+   <div class="btns"><a class="b f" href="${esc(f.url.replace(/^https?:/,'podcast:'))}">Podcast アプリで購読</a><button class="b" data-c>URL をコピー</button><button class="b g" data-w>視聴タブで見る</button></div><input class="url" readonly value="${esc(f.url)}" aria-label="フィードの URL"></div>`).join('')}
+$('#pods').onclick=e=>{const d=e.target.closest('.pod');if(!d)return;const f=F[+d.dataset.i];
+  if(e.target.matches('[data-w]')){fsel=d.dataset.i==='0'?'':f.n;try{localStorage.fsel=fsel}catch(x){}$('#find').value='';go('items')}
+  else if(e.target.matches('[data-c]')){const u=$('.url',d);u.focus();u.setSelectionRange(0,999);say(document.execCommand('copy')?'コピーしました':'URL を長押ししてコピーしてください')}};
+D.onclose=()=>{D.innerHTML=''};
+async function keys(){$('#kw').value=(await api('keywords')).text}
+$('#save').onclick=async e=>{const b=e.target;b.disabled=true;try{say((await api('keywords',{text:$('#kw').value})).message)}catch(x){fail(x)}b.disabled=false};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+const auto=()=>{if(!document.hidden&&!D.open&&(tab==='guide'||tab==='plan'||tab==='now'))show()};
+setInterval(auto,60000);async function now(){const g=await api('guide');G=g;AL=g.alert;const t=Date.now()/1e3;let auto=false;try{auto=localStorage.autolive==='1'}catch(x){}
+  $('#now .pad').innerHTML='<h2>いま放送中</h2>'+g.stations.map(s=>{const p=s.programs.find(p=>p.start<=t&&p.start+p.dur>t);
+    return `<div class="row"><b>${lg(s.id,s.name)}${esc(p?p.title:'(番組情報なし)')}${p&&p.cc?'<span class="cc" title="字幕放送">字</span>':''}</b><small>${p?hm(p.start)+'〜'+hm(p.start+p.dur,p.start):''}</small><div class="btns"><button class="b f" data-live="${s.id}">▶ 見る</button></div></div>`}).join('')+
+    (AL?`<h2>速報のとき</h2><label class="row"><span><input type="checkbox" id="autolive" ${auto?'checked':''}> 速報を検知したら、${esc(AL.name)}のライブを自動で開く</span><small>この画面を開いているときだけ働きます。ブラウザーによっては、音が出ずに始まります。身を守るための通知には使わないでください。</small></label>`:'')+
+    '<p class="sub">Airspy 1台で受けるので、別のチャンネルを見ると、それまでのライブは止まります。録画中は、録画と同じチャンネルの局だけ見られます。</p>'}
+$('#now').onclick=e=>{const l=e.target.closest('[data-live]');if(l)live(l.dataset.live)};
+$('#now').onchange=e=>{if(e.target.id==='autolive'){try{localStorage.autolive=e.target.checked?'1':'0'}catch(x){}}};
+let alertSeen=0;
+async function alertWatch(){let on=false;try{on=localStorage.autolive==='1'}catch(x){}if(!on||document.hidden)return;
+  try{const a=await api('alerts');if(!a.alert)return;const s=a.alert.id,t=a.alerts.length?a.alerts[0].time:0;if(!alertSeen){alertSeen=t||1;return}
+    if(t>alertSeen){alertSeen=t;if(Date.now()/1e3-t<600&&!(LV&&LV.sid===s))live(s)}}catch(x){}}
+setInterval(alertWatch,15000);alertWatch();
+document.addEventListener('visibilitychange',auto);
+go(['guide','plan','items','pods','keys','now'].includes(location.hash.slice(1))?location.hash.slice(1):'guide');
+</script></body></html>

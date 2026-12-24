@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-label="アンテナで受けた電波を Airspy Mini と airspy-oneseg で TS にし、dtvpod が番組表・録画・ライブに使い、ブラウザと Podcast アプリに届ける流れ" font-family="'Hiragino Sans','Noto Sans CJK JP','Noto Sans JP','Yu Gothic',Meiryo,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6675"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="339" rx="12" fill="#ffffff" stroke="#d5dbe3"/>
+<rect x="360" y="24" width="376" height="292" rx="12" fill="#eef4fe" stroke="#1f6fe5" stroke-width="1.6"/>
+<text x="376" y="46" font-size="15" fill="#1f6fe5" text-anchor="start" font-weight="700">dtvpod</text>
+<rect x="24" y="60" width="130" height="58" rx="9" fill="#f3f5f8" stroke="#8a95a3" stroke-width="1.4"/><text x="89.0" y="94.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">UHF アンテナ</text>
+<rect x="24" y="158" width="130" height="58" rx="9" fill="#f3f5f8" stroke="#8a95a3" stroke-width="1.4"/><text x="89.0" y="183.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">Airspy Mini</text><text x="89.0" y="202.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">受信機</text>
+<rect x="190" y="140" width="132" height="94" rx="9" fill="#f3f5f8" stroke="#8a95a3" stroke-width="1.4"/><text x="256.0" y="174.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">airspy-oneseg</text><text x="256.0" y="193.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">別に入れるソフト</text><text x="256.0" y="210.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">ワンセグを取り出す</text>
+<polyline points="89,118 89,156" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="97" y="141" font-size="12" fill="#5b6675" text-anchor="start" font-weight="400">電波</text>
+<polyline points="154,187 188,187" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="171" y="179" font-size="11" fill="#5b6675" text-anchor="middle" font-weight="400">USB</text>
+<rect x="400" y="62" width="150" height="62" rx="9" fill="#fff" stroke="#8a95a3" stroke-width="1.4"/><text x="475.0" y="89.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">包み直す</text><text x="475.0" y="108.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">見ている間だけ</text>
+<rect x="400" y="156" width="150" height="62" rx="9" fill="#fff" stroke="#8a95a3" stroke-width="1.4"/><text x="475.0" y="183.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">番組情報を読む</text><text x="475.0" y="202.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">数時間先まで</text>
+<rect x="400" y="238" width="150" height="62" rx="9" fill="#fff" stroke="#8a95a3" stroke-width="1.4"/><text x="475.0" y="265.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">録画する</text><text x="475.0" y="284.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">映像・音声・字幕</text>
+<rect x="590" y="156" width="126" height="62" rx="9" fill="#fff" stroke="#8a95a3" stroke-width="1.4"/><text x="653.0" y="183.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">番組表・予約</text><text x="653.0" y="202.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">キーワードでも</text>
+<rect x="590" y="238" width="126" height="62" rx="9" fill="#fff" stroke="#8a95a3" stroke-width="1.4"/><text x="653.0" y="265.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">変換する</text><text x="653.0" y="284.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">MP4 と字幕</text>
+<polyline points="322,187 380,187" fill="none" stroke="#5b6675" stroke-width="1.6"/>
+<text x="341" y="179" font-size="11" fill="#5b6675" text-anchor="middle" font-weight="400">TS</text>
+<polyline points="380,187 380,93 398,93" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="380,187 398,187" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="380,187 380,269 398,269" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="550,187 588,187" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="550,269 588,269" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="610,218 610,228 475,228 475,236" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="622" y="232" font-size="11" fill="#5b6675" text-anchor="start" font-weight="400">時刻が来たら録る</text>
+<rect x="790" y="72" width="146" height="142" rx="9" fill="#f3f5f8" stroke="#8a95a3" stroke-width="1.4"/><text x="863.0" y="130.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">ブラウザ</text><text x="863.0" y="149.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">スマホ・PC</text><text x="863.0" y="166.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">番組表・視聴・ライブ</text>
+<rect x="790" y="246" width="146" height="62" rx="9" fill="#f3f5f8" stroke="#8a95a3" stroke-width="1.4"/><text x="863.0" y="273.0" font-size="14" fill="#1d2530" text-anchor="middle" font-weight="700">Podcast アプリ</text><text x="863.0" y="292.0" font-size="12" fill="#5b6675" text-anchor="middle" font-weight="400">購読</text>
+<polyline points="550,93 788,93" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="640" y="85" font-size="11" fill="#5b6675" text-anchor="middle" font-weight="400">ライブ(10〜20秒遅れ)</text>
+<polyline points="716,180 788,180" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="716,256 752,256 752,200 788,200" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="716,284 788,284" fill="none" stroke="#5b6675" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

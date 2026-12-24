@@ -1,0 +1,102 @@
+# dtvpod の設定(キー="値")。dtvpod.conf という名前で写して使う。変えたら dtvpod を起動し直す
+# 局の一覧は stations.conf、録る番組は keywords.txt
+
+# ---- 受信(Airspy Mini と airspy-oneseg)----
+# airspy-oneseg の oneseg_record.py の場所(別に入れる。README を参照)
+ONESEG_RECORD="~/airspy-oneseg/oneseg_record.py"
+# それを動かす Python(GNU Radio と gr-isdbt を入れた環境のもの)
+ONESEG_PYTHON="~/miniforge3/envs/oneseg/bin/python3"
+# 使う Airspy のシリアル番号(airspy_info で調べる)。例 0x0123456789abcdef
+AIRSPY_SERIAL=""
+# ほかの用途に使っていて、開いてはいけない Airspy のシリアル番号(カンマ区切り)
+PROTECT_SERIALS=""
+# libairspy.so の場所。空なら ONESEG_PYTHON の環境か、標準の場所から探す
+LIBAIRSPY=""
+# 受信の強さの調整。空なら airspy-oneseg の既定(10 / 10 / 8)
+GAIN_LNA=""
+GAIN_MIX=""
+GAIN_VGA=""
+
+# ---- 番組表 ----
+# ほかの局の番組情報を集める巡回。1分ごとに、番組情報が SCAN_MINUTES 分より古いチャンネルを1つ、
+# SCAN_SECONDS 秒ずつ受ける(古い順。録画中は飛ばす)。SCAN_MINUTES="0" で巡回しない
+SCAN_MINUTES="30"
+SCAN_SECONDS="20"
+# 番組表に入れるのは、受けた時刻から何時間先に始まる番組までか(0 で絞らない)
+EPG_HOURS="8"
+# 番組表の画面に出す範囲(いまの1時間前から何時間先まで。0 で日付ごとの1日分の表)
+GUIDE_HOURS="8"
+
+# ---- 録画 ----
+# できあがった動画の置き場所。空なら dtvpod のフォルダの out(録画中・変換中のものは work)
+OUT_DIR=""
+# 録った回を何日残すか(番組の終わりから数える)。0 なら消さない。keywords.txt の keep= が優先
+KEEP_DAYS="0"
+# 番組の何秒前から、終わりの何秒後まで録るか
+PRE_SECONDS="5"
+POST_SECONDS="10"
+# 字幕を映像の上部に出すか(no で下部。BAND="yes" のときは下の帯に出す)
+SUB_TOP="yes"
+# 映像の下に字幕用の黒い帯を足すか(yes にすると映像の変換が入る)
+BAND="no"
+FFMPEG="ffmpeg"
+
+# ---- 画面と配信 ----
+# 待ち受けるアドレス(空白区切り)。スマホなどから見るときは、このマシンの LAN のアドレスを足す。
+# パスワードは無いので、インターネットには公開しない
+BIND="127.0.0.1"
+PORT="18091"
+# Podcast アプリが取りに来るアドレス
+BASE_URL="http://127.0.0.1:18091"
+# 全部入りのフィード(feed.xml)の名前
+FEED_TITLE="dtvpod(すべて)"
+
+# ---- Airspy を使わない時間 ----
+# 決まった時間は使わない(空白区切り、例 2027-01-04T11:50-12:05)
+AVOID_TIMES=""
+# 受信中に CPU の空きがこの % 未満の状態が2回続いたら止め、HEALTH_PAUSE 分は使わない(0 で見ない)
+MIN_IDLE="0"
+HEALTH_PAUSE="30"
+
+# ---- 速報の自動録画 ----
+# 全体の入り切り。yes にすると、空いている間はずっと ALERT_STATION を受信して見張り、速報の場面を
+# 少し前からさかのぼって録る。no なら下の設定はすべて効かず、画面にも出ない。
+# 遅れや見落としがありうるので、身を守るための通知には使わないこと
+ALERTS="no"
+# 画面に速報の部分(「視聴」の「⚠ 速報」と、「ライブ」の「速報のとき」)を出すか。
+# no にしても見張りと録画は続き、録れたものは「視聴」の一覧に並ぶ
+ALERT_TAB="yes"
+# 見張る局(stations.conf の局ID)。NHK総合を前提に作ってある
+ALERT_STATION="NHKG"
+# 速報の何秒前から、何分録るか
+EEW_BEFORE="120"
+EEW_MINUTES="30"
+# 緊急地震速報(警報): P2P地震情報の API で知る(EEW_POLL 秒ごとに外部のサーバーへ確認する)
+EEW_API="yes"
+EEW_POLL="10"
+# 緊急地震速報: 放送のチャイムで知る(numpy が必要)
+EEW_CHIME="yes"
+EEW_CHIME_THRESHOLD="0.4"
+# 緊急警報放送: 放送の案内(PMT)の印で知る
+EWS="yes"
+# 緊急警報放送: 信号音(ピロピロという音)で知る(numpy が必要)
+EWS_AUDIO="yes"
+# 国民保護情報(J アラート): 字幕に JALERT_WORDS の言葉(カンマ区切り)が出たら録る
+JALERT="yes"
+JALERT_WORDS="国民保護,Jアラート,頑丈な建物,地下に避難,屋内に避難"
+# 国民保護サイレンらしい音で知る(numpy が必要。テレビでは流れないことが多い)
+SIREN="no"
+# ニュース速報: 赤文字テロップの「ポーン」という音で知る(numpy が必要)。NEWS_PON_COUNT 回続いたら録る。
+# 見本の音(wav、標本化周波数は 8000Hz の倍数)を NEWS_WAV に指定すると、それと聞き比べる
+NEWS="yes"
+NEWS_PON_COUNT="4"
+NEWS_WAV=""
+NEWS_THRESHOLD="0.6"
+NEWS_BEFORE="60"
+NEWS_MINUTES="5"
+# NHK の臨時放送チャイム: 見本の音(wav)を自分で用意して RINJI_WAV に指定したときだけ使える(numpy が必要)
+RINJI="no"
+RINJI_WAV=""
+RINJI_THRESHOLD="0.5"
+# 速報の録画を、元の TS ごと写して残すフォルダ(空なら写さない)
+ALERT_ARCHIVE=""

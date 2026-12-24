@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 318" width="960" height="318" role="img" aria-label="1台の Airspy では録画とライブ視聴を優先し、ほかのチャンネルの録画中と巡回中は速報の見張りが止まる" font-family="'Hiragino Sans','Noto Sans CJK JP','Noto Sans JP','Yu Gothic',Meiryo,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6675"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="317" rx="12" fill="#ffffff" stroke="#d5dbe3"/>
+<text x="24" y="32" font-size="15" fill="#1d2530" text-anchor="start" font-weight="700">Airspy が1台のときの使い分け(例)</text>
+<text x="154" y="81" font-size="13" fill="#1d2530" text-anchor="end" font-weight="400">ほかの局の録画</text>
+<text x="154" y="123" font-size="13" fill="#1d2530" text-anchor="end" font-weight="400">NHK総合の録画</text>
+<text x="154" y="165" font-size="13" fill="#1d2530" text-anchor="end" font-weight="400">番組表の巡回</text>
+<text x="154" y="207" font-size="13" fill="#1d2530" text-anchor="end" font-weight="400">速報の見張り</text>
+<line x1="170.0" y1="96" x2="914.0" y2="96" stroke="#e3e8ee"/>
+<line x1="170.0" y1="138" x2="914.0" y2="138" stroke="#e3e8ee"/>
+<line x1="170.0" y1="180" x2="914.0" y2="180" stroke="#e3e8ee"/>
+<line x1="170.0" y1="222" x2="914.0" y2="222" stroke="#e3e8ee"/>
+<rect x="368.4" y="62" width="186.0" height="28" rx="4" fill="#1f6fe5"/><text x="461.40000000000003" y="81" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">録画(別のチャンネル)</text>
+<rect x="604.0" y="104" width="173.6" height="28" rx="4" fill="#1f6fe5"/><text x="690.8000000000001" y="123" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">録画(同じチャンネル)</text>
+<rect x="256.8" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="281.6" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="306.4" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="331.2" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="814.8" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="839.6" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="864.4" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="889.2" y="146" width="6.2" height="28" rx="4" fill="#9aa5b3"/>
+<rect x="170.0" y="188" width="86.8" height="28" rx="4" fill="#127a4c"/><rect x="263.0" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/><rect x="287.8" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/><rect x="312.6" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/><rect x="337.4" y="188" width="31.0" height="28" rx="4" fill="#127a4c"/><rect x="554.4" y="188" width="260.4" height="28" rx="4" fill="#127a4c"/><rect x="821.0" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/><rect x="845.8" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/><rect x="870.6" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/><rect x="895.4" y="188" width="18.6" height="28" rx="4" fill="#127a4c"/>
+<text x="272.3" y="241" font-size="12" fill="#127a4c" text-anchor="middle" font-weight="700">見張る</text>
+<text x="461.40000000000003" y="207" font-size="12" fill="#c92a2a" text-anchor="middle" font-weight="700">止まる</text>
+<text x="690.8000000000001" y="241" font-size="12" fill="#127a4c" text-anchor="middle" font-weight="400">NHK総合の録画中は、いっしょに見張れる</text>
+<rect x="368.4" y="188" width="186.0" height="28" rx="4" fill="none" stroke="#c92a2a" stroke-dasharray="4 3"/>
+<line x1="170.0" y1="258" x2="914.0" y2="258" stroke="#5b6675" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="914.0" y="276" font-size="12" fill="#5b6675" text-anchor="end" font-weight="400">時間</text>
+<text x="24" y="300" font-size="12" fill="#5b6675" text-anchor="start" font-weight="400">優先順: 録画・ライブ視聴 → 番組表の巡回(1チャンネル20秒) → 速報の見張り。録画中は、別のチャンネルの巡回もしません。</text>
+</svg>
