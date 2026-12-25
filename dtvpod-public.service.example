@@ -1,0 +1,14 @@
+# ~/.config/systemd/user/dtvpod-public.service に置き、dtvpod の場所に合わせて直す
+#   systemctl --user daemon-reload && systemctl --user enable --now dtvpod-public
+[Unit]
+Description=dtvpod public entry (feeds and videos only)
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/dtvpod/public.py
+WorkingDirectory=%h/dtvpod
+Restart=always
+RestartSec=10
+Nice=5
+
+[Install]
+WantedBy=default.target
