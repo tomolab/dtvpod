@@ -588,10 +588,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         with f:
-            size = os.fstat(f.fileno()).st_size
+            i = os.fstat(f.fileno())
+            size = i.st_size
+            # ファイルの目印。アプリが、途切れたダウンロードを続きから再開するとき、同じファイルか確かめるのに使う
+            marks = (f'"{i.st_mtime_ns:x}-{size:x}"', formatdate(i.st_mtime, usegmt=True))
             a, b, code = 0, size - 1, 200
             m = re.match(r"bytes=(\d*)-(\d*)$", (self.headers.get("Range") or "").strip())
-            if m and (m.group(1) or m.group(2)):
+            # If-Range の目印が違えば(ファイルが替わった)、範囲の指定は無視して全体を渡す
+            if m and (m.group(1) or m.group(2)) and self.headers.get("If-Range", marks[0]) in marks:
                 if m.group(1):
                     a, b = int(m.group(1)), min(int(m.group(2) or b), b)
                 else:
@@ -606,6 +610,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", TYPES[ext])
             self.send_header("Content-Length", str(b - a + 1))
             self.send_header("Accept-Ranges", "bytes")
+            self.send_header("ETag", marks[0])
+            self.send_header("Last-Modified", marks[1])
             if ext in (".xml", ".html"):
                 self.send_header("Cache-Control", "no-cache")
             if code == 206:
